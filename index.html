@@ -24,6 +24,12 @@
   header{background:linear-gradient(120deg,var(--blue-d),var(--blue));color:#fff;padding:22px 28px;}
   header h1{margin:0;font-size:20px;letter-spacing:.5px;}
   header p{margin:6px 0 0;opacity:.85;font-size:13px;}
+  .installbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;
+    background:var(--blue-l);border:1px solid #d6e6fb;border-radius:12px;padding:11px 14px;margin:14px 0 4px;
+    font-size:13px;color:var(--ink);}
+  .installbar a{color:#fff;background:var(--blue);text-decoration:none;font-weight:700;
+    padding:7px 14px;border-radius:9px;white-space:nowrap;}
+  .installbar a:hover{background:var(--blue-d);}
   .wrap{max-width:1080px;margin:0 auto;padding:20px 18px 60px;}
   .tabs{display:flex;gap:8px;margin:18px 0 6px;flex-wrap:wrap;}
   .tab{padding:10px 18px;border:1px solid var(--line);background:var(--card);border-radius:10px;
@@ -124,6 +130,11 @@
 <header>
   <h1>出差补贴计算器</h1>
 </header>
+
+<div class="installbar">
+  <span>📲 想把它装到手机 / 电脑，像 App 一样随时点开？</span>
+  <a href="card.html">查看安装说明 →</a>
+</div>
 
 <div class="wrap">
   <div class="tabs">
