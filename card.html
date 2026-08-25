@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>出差补贴计算器 · 转发卡片</title>
+<style>
+  :root{
+    --blue:#1f5fbf; --blue-d:#16468f; --blue-l:#eaf2fd;
+    --ink:#1f2a37; --gray:#6b7785; --line:#e3e8ef; --bg:#f5f8fc;
+    --card:#ffffff; --warn:#c0392b; --green:#27a567;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:-apple-system,"Segoe UI","Microsoft YaHei",Helvetica,Arial,sans-serif;
+    background:var(--bg);color:var(--ink);font-size:14px;line-height:1.65;
+    padding:24px 14px 60px;display:flex;flex-direction:column;align-items:center;gap:22px;}
+  /* ===== 转发卡片 ===== */
+  .share{max-width:420px;width:100%;background:var(--card);border-radius:18px;overflow:hidden;
+    box-shadow:0 10px 30px rgba(31,95,191,.12);border:1px solid var(--line);}
+  .share .hd{background:linear-gradient(120deg,var(--blue-d),var(--blue));color:#fff;padding:20px 22px;}
+  .share .hd h1{margin:0;font-size:19px;letter-spacing:.5px;display:flex;align-items:center;gap:8px;}
+  .share .hd .yen{font-size:22px;font-weight:800;opacity:.95;}
+  .share .hd p{margin:6px 0 0;opacity:.88;font-size:12.5px;}
+  .share .bd{padding:22px;text-align:center;}
+  .qr{width:200px;height:200px;margin:0 auto 14px;border:1px solid var(--line);border-radius:12px;padding:8px;background:#fff;}
+  .qr img{width:100%;height:100%;display:block;}
+  .tip{font-size:13px;color:var(--gray);margin:0 0 14px;}
+  .tip b{color:var(--blue-d);}
+  .desc{background:var(--blue-l);border:1px solid #d6e6fb;border-radius:12px;padding:12px 14px;
+    font-size:13.5px;color:var(--ink);margin:0 0 16px;}
+  .linkbox{display:flex;gap:8px;align-items:center;}
+  .link{flex:1;min-width:0;text-align:left;background:#f3f6fb;border:1px solid var(--line);
+    border-radius:9px;padding:9px 11px;font-size:12.5px;color:var(--blue-d);
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:ui-monospace,Menlo,Consolas,monospace;}
+  .copy{height:38px;padding:0 16px;border:none;border-radius:9px;background:var(--blue);color:#fff;
+    font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap;flex-shrink:0;}
+  .copy:active{background:var(--blue-d);}
+  .foot{text-align:center;font-size:11.5px;color:var(--gray);margin-top:14px;}
+  /* ===== PWA 安装说明 ===== */
+  .guide{max-width:680px;width:100%;background:var(--card);border:1px solid var(--line);
+    border-radius:18px;box-shadow:0 10px 30px rgba(31,95,191,.08);overflow:hidden;}
+  .guide .gh{background:#fff;border-bottom:1px solid var(--line);padding:18px 22px 0;}
+  .guide .gh h2{margin:0 0 4px;font-size:17px;color:var(--blue-d);}
+  .guide .gh p{margin:0 0 14px;color:var(--gray);font-size:12.5px;}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;}
+  .tab{padding:9px 16px;border:1px solid var(--line);background:#fff;border-radius:10px 10px 0 0;
+    cursor:pointer;font-weight:600;color:var(--gray);transition:.2s;border-bottom:none;}
+  .tab.active{background:var(--blue);color:#fff;border-color:var(--blue);}
+  .gbody{padding:20px 22px 24px;}
+  .panel{display:none;}
+  .panel.active{display:block;}
+  .panel h3{font-size:14px;margin:0 0 10px;color:var(--blue-d);}
+  .panel ol{margin:0;padding-left:20px;}
+  .panel li{margin:0 0 9px;font-size:13.5px;}
+  .panel li b{color:var(--ink);}
+  .note{background:#fff7ed;border:1px solid #fcd9b6;border-radius:10px;padding:11px 13px;
+    font-size:12.5px;color:#9a5b15;margin-top:14px;}
+  .note b{color:#7a4410;}
+  .badge{display:inline-block;background:var(--green);color:#fff;font-size:11px;font-weight:700;
+    padding:2px 8px;border-radius:20px;margin-left:6px;vertical-align:middle;}
+  @media print{
+    body{background:#fff;padding:0;}
+    .share,.guide{box-shadow:none;break-inside:avoid;}
+  }
+</style>
+</head>
+<body>
+
+  <!-- 转发卡片：截图或转发这一块即可 -->
+  <div class="share" id="card">
+    <div class="hd">
+      <h1><span class="yen">¥</span> 出差补贴计算器</h1>
+      <p>公司出差补贴 · 一键速算工具</p>
+    </div>
+    <div class="bd">
+      <div class="qr"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAewAAAHsCAIAAACfSAk3AAAKrUlEQVR4nO3cwZHrSBIFwe61FoT3UWD1P60Ce29NMCrAZsryZwDuApAgAIbV6X1f1/UFQNN//vQFAPDPiThAmIgDhIk4QJiIA4SJOECYiAOEiThAmIgDhIk4QJiIA4SJOECYiAOEiThAmIgDhIk4QJiIA4SJOECYiAOEiThAmIgDhIk4QJiIA4T9nPqgz1///Xqr3///L3cPT13zm9+NNz/3O9d857ue+m5MPgsncYAwEQcIE3GAMBEHCBNxgDARBwgTcYAwEQcIE3GAMBEHCBNxgLBj2ynb9jpO2bZr8eatiae+Y9ven233cNv13DH5P3USBwgTcYAwEQcIE3GAMBEHCBNxgDARBwgTcYAwEQcIE3GAMBEHCBvdTilulRR/++TvOrXFceq3T17Pts/Zdg8nfV7cDSdxgDARBwgTcYAwEQcIE3GAMBEHCBNxgDARBwgTcYAwEQcIE3GAsHXbKW+2bZOhuKFhp4W3cRIHCBNxgDARBwgTcYAwEQcIE3GAMBEHCBNxgDARBwgTcYAwEQcIs53ywB2SU991aodk8rtOXc/k55yy7XqY4SQOECbiAGEiDhAm4gBhIg4QJuIAYSIOECbiAGEiDhAm4gBhIg4Qtm475dR+yDaTex13nNrQKD6vyfs8uWcy+bu2+X3o77rDSRwgTMQBwkQcIEzEAcJEHCBMxAHCRBwgTMQBwkQcIEzEAcJEHCBsdDvl1EZE0aldC5/j/jzp/bnjzd24w0kcIEzEAcJEHCBMxAHCRBwgTMQBwkQcIEzEAcJEHCBMxAHCRBwg7Pu6rj99Da/w1K2JU9f85g2NyXs4eZ+3/a6nchIHCBNxgDARBwgTcYAwEQcIE3GAMBEHCBNxgDARBwgTcYAwEQcIW7edsm234al7HcV7OHk9xd2PU79r2zt/6pp/g8/0DidxgDARBwgTcYAwEQcIE3GAMBEHCBNxgDARBwgTcYAwEQcIE3GAsOR2yrYthcmticn9h217FMVtkG3Xs83kf/mz7H0+xUkcIEzEAcJEHCBMxAHCRBwgTMQBwkQcIEzEAcJEHCBMxAHCRBwg7Nh2yqn9h8mtieLewuRvf/M1n7Jtw+epWyWf4DWf4iQOECbiAGEiDhAm4gBhIg4QJuIAYSIOECbiAGEiDhAm4gBhIg4Qtm47ZdLkbsNTd2NO2bblsu16ttm2H1K8z6fuoZM4QJiIA4SJOECYiAOEiThAmIgDhIk4QJiIA4SJOECYiAOEiThA2LHtlG27Ftt2P4rXs20/ZNtex+SOzZuv583/0zucxAHCRBwgTMQBwkQcIEzEAcJEHCBMxAHCRBwgTMQBwkQcIEzEAcKObads22146t7LU/cfJt+f4v05Zdtvdz3/npM4QJiIA4SJOECYiAOEiThAmIgDhIk4QJiIA4SJOECYiAOEiThA2M/XMqf2Q566izKpuItyyrZn8dSNEf+df89JHCBMxAHCRBwgTMQBwkQcIEzEAcJEHCBMxAHCRBwgTMQBwkQcIOz7uq6vTYqbDNs+Z9LkNRc3WLZd8+S7espT/zunOIkDhIk4QJiIA4SJOECYiAOEiThAmIgDhIk4QJiIA4SJOECYiAOEHdtOeeqWQvF3nfquN+/h3LHtWWx757dtlXyW/ZdPcRIHCBNxgDARBwgTcYAwEQcIE3GAMBEHCBNxgDARBwgTcYAwEQcI+5n8sm27DZNbE9t++6Rt13PqeU0+08lNmDu8z3uel5M4QJiIA4SJOECYiAOEiThAmIgDhIk4QJiIA4SJOECYiAOEiThA2Oh2ypt3Nk459V3bfte2zZxTivfwqd/1O/jfmeQkDhAm4gBhIg4QJuIAYSIOECbiAGEiDhAm4gBhIg4QJuIAYSIOEPbz5o2I4g6JzZMZ2/Yx3rwpdOpZfA5d87Z9HidxgDARBwgTcYAwEQcIE3GAMBEHCBNxgDARBwgTcYAwEQcIE3GAsO/ruh65pbBtt+GObfenuNOy7blP7mxs++3Fa/4N/i+cxAHCRBwgTMQBwkQcIEzEAcJEHCBMxAHCRBwgTMQBwkQcIEzEAcKObafcsW1zwBbHO7cvnro/s+3/dcrks7hj2z10EgcIE3GAMBEHCBNxgDARBwgTcYAwEQcIE3GAMBEHCBNxgDARBwj7OfVBp3YJJk1uX5z6rm37GNuuZ/JdLe6rTJrcKvk8dBflDidxgDARBwgTcYAwEQcIE3GAMBEHCBNxgDARBwgTcYAwEQcIE3GAsO/ruo580OT+w7adhMkNjTvsdcwo7mxs20HatvNT/F1O4gBhIg4QJuIAYSIOECbiAGEiDhAm4gBhIg4QJuIAYSIOECbiAGHHtlNOeeoGS3Hv5ZSnXvO296e4mbPtd32WvWN3OIkDhIk4QJiIA4SJOECYiAOEiThAmIgDhIk4QJiIA4SJOECYiAOE/XwtM7nbsO16JjciivsYT91pmfyuSad+17Y9k8+y5+UkDhAm4gBhIg4QJuIAYSIOECbiAGEiDhAm4gBhIg4QJuIAYSIOEPZ9XdfYl23bHJjcSZjcRblj8rtOmXwWb77mp/oceue3/XecxAHCRBwgTMQBwkQcIEzEAcJEHCBMxAHCRBwgTMQBwkQcIEzEAcJ+Tn3Qtt2P4r5KcX9mm23vWPH92bYptK0/v8t2bJzEAcJEHCBMxAHCRBwgTMQBwkQcIEzEAcJEHCBMxAHCRBwgTMQBwr6v6/raZNu2Q9HktsNTn9e2fYynbrlM+j302yc/5w4ncYAwEQcIE3GAMBEHCBNxgDARBwgTcYAwEQcIE3GAMBEHCBNxgLB12ylPNbmlMPldp2y75m3Pa9K2bZBt9/B32f1xEgcIE3GAMBEHCBNxgDARBwgTcYAwEQcIE3GAMBEHCBNxgDARBwj7OfVB2/YfJj11Q2Ny/2HbHsXk7ofNnJn7M/keTnISBwgTcYAwEQcIE3GAMBEHCBNxgDARBwgTcYAwEQcIE3GAMBEHCDu2nXLH5AbCKad2ErZtMkzukGzbmth2f07Ztj9zx7Z7WLxmJ3GAMBEHCBNxgDARBwgTcYAwEQcIE3GAMBEHCBNxgDARBwgTcYCw0e2UbTsbb96+uPM5T30Wk/dw23Pfdp+f6jO4UeMkDhAm4gBhIg4QJuIAYSIOECbiAGEiDhAm4gBhIg4QJuIAYSIOELZuO+Wptu1sPHV/5tRvL+5+vHkT5rPseU3+L5zEAcJEHCBMxAHCRBwgTMQBwkQcIEzEAcJEHCBMxAHCRBwgTMQBwmynLPLmrYltJrcvtj2Lp+7h/C7bjTnFSRwgTMQBwkQcIEzEAcJEHCBMxAHCRBwgTMQBwkQcIEzEAcJEHCBs3XbKtt2G4i7KKae+a3IbZHIfY9vOxp3r2faOnfL70F2UO5zEAcJEHCBMxAHCRBwgTMQBwkQcIEzEAcJEHCBMxAHCRBwgTMQBwka3UyY3NJ5qcvvizc/Lb9+zVXLK76Fr3rbB4iQOECbiAGEiDhAm4gBhIg4QJuIAYSIOECbiAGEiDhAm4gBhIg4Q9n1d15++BgD+ISdxgDARBwgTcYAwEQcIE3GAMBEHCBNxgDARBwgTcYAwEQcIE3GAMBEHCBNxgDARBwgTcYAwEQcIE3GAMBEHCBNxgDARBwgTcYAwEQcIE3GAr66/AVSQ0FkYTErwAAAAAElFTkSuQmCC" alt="计算器二维码"></div>
+      <p class="tip">手机<b>扫一扫</b>，或点击链接即可打开使用</p>
+      <div class="desc">出差补贴一键算：自动匹配城市分级、长期驻外与补助标准，秒出金额；免安装、可添加到主屏，像 App 一样随时用。</div>
+      <div class="linkbox">
+        <div class="link" id="url">https://cyberway-web.github.io/subsidy/</div>
+        <button class="copy" id="copyBtn">复制</button>
+      </div>
+      <div class="foot">免费托管 · 长期有效 · 支持手机 / 电脑</div>
+    </div>
+  </div>
+
+  <!-- PWA 安装说明 -->
+  <div class="guide">
+    <div class="gh">
+      <h2>如何安装到手机 / 电脑（PWA）</h2>
+      <p>用系统浏览器打开上面的链接后，按对应设备操作，即可把计算器「添加」到主屏或桌面，以后像 App 一样点开即用。</p>
+      <div class="tabs">
+        <div class="tab active" data-t="iphone">iPhone</div>
+        <div class="tab" data-t="android">Android</div>
+        <div class="tab" data-t="win">Windows</div>
+        <div class="tab" data-t="mac">Mac</div>
+      </div>
+    </div>
+    <div class="gbody">
+      <div class="panel active" data-p="iphone">
+        <h3>iPhone（Safari 浏览器）<span class="badge">推荐</span></h3>
+        <ol>
+          <li>在 <b>Safari</b> 中打开链接：<b>https://cyberway-web.github.io/subsidy/</b></li>
+          <li>点底部中间的 <b>「分享」按钮</b>（方框带向上箭头）。</li>
+          <li>在弹出的菜单中向下滑，点 <b>「添加到主屏幕」</b>。</li>
+          <li>名称填「出差补贴」，点右上角 <b>「添加」</b>。</li>
+          <li>主屏出现蓝色 <b>¥ 图标</b>，以后点它就能像 App 一样打开（首次需联网，之后可离线使用）。</li>
+        </ol>
+      </div>
+      <div class="panel" data-p="android">
+        <h3>Android（Chrome / Edge 浏览器）</h3>
+        <ol>
+          <li>在 <b>Chrome 或 Edge</b> 中打开上面的链接。</li>
+          <li>方法一：点地址栏右侧的 <b>「⋮」或「安装」图标</b> → 选 <b>「安装应用」/「添加到主屏幕」</b> → 确认。</li>
+          <li>方法二：若底部弹出 <b>「添加到主屏幕」</b> 提示，直接点它并确认。</li>
+          <li>桌面 / 主屏生成图标，点开即是用原生体验的计算器。</li>
+        </ol>
+      </div>
+      <div class="panel" data-p="win">
+        <h3>Windows 电脑（Edge / Chrome 浏览器）</h3>
+        <ol>
+          <li>在 <b>Edge 或 Chrome</b> 中打开上面的链接。</li>
+          <li><b>Edge：</b>点右上角 <b>「⋯」</b> → <b>「应用」</b> → <b>「将此站点作为应用安装」</b>。</li>
+          <li><b>Chrome：</b>点右上角 <b>「⋯」</b> → <b>「安装此应用」</b>。</li>
+          <li>确认后，计算器出现在 <b>开始菜单 / 任务栏</b>，可右键「固定到任务栏」随时点开。</li>
+        </ol>
+      </div>
+      <div class="panel" data-p="mac">
+        <h3>Mac（Safari / Chrome 浏览器）</h3>
+        <ol>
+          <li><b>Safari：</b>打开链接 → 顶部菜单 <b>「文件」</b> → <b>「添加到 Dock」</b>（或「添加到主屏幕」）。</li>
+          <li><b>Chrome：</b>打开链接 → 点右上角 <b>「⋮」</b> → <b>「投射、保存和分享」</b> → <b>「安装此应用」</b>。</li>
+          <li>确认后图标出现在 Dock 或启动台，点开即用。</li>
+        </ol>
+      </div>
+      <div class="note">
+        <b>注意：</b>企业微信 / 微信内置浏览器可以正常<b>计算</b>，但无法「安装到主屏」。需要安装时，请先在系统浏览器（Safari / Chrome / Edge）中打开链接，再按上面步骤添加。
+      </div>
+    </div>
+  </div>
+
+<script>
+  // 复制链接
+  document.getElementById('copyBtn').addEventListener('click', function(){
+    var t=document.getElementById('url').textContent.trim();
+    navigator.clipboard?.writeText(t).then(()=>{this.textContent='已复制';setTimeout(()=>this.textContent='复制',1500);})
+      .catch(()=>{window.prompt('复制下面的链接：',t);});
+  });
+  // 设备切换
+  document.querySelectorAll('.tab').forEach(function(tab){
+    tab.addEventListener('click', function(){
+      document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+      tab.classList.add('active');
+      document.querySelector('.panel[data-p="'+tab.dataset.t+'"]').classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>
